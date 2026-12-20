@@ -2,10 +2,11 @@
 
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { ASSUMPTIONS, type LineResult, type ReportTotals } from "@/lib/engine/engine";
+import { money } from "@/lib/format";
+import { SaveReport } from "@/components/SaveReport";
+import type { WorkloadLine } from "@/lib/pricing/types";
 import { TIER_LABEL, describeOption, explainLine } from "@/lib/engine/explain";
 
-export const money = (n: number) =>
-  new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: n >= 100 ? 0 : 2 }).format(n);
 
 const BOOKING_URL = process.env.NEXT_PUBLIC_BOOKING_URL;
 
@@ -18,7 +19,7 @@ function Metric({ label, value, big }: { label: string; value: string; big?: boo
   );
 }
 
-export function Results({ results, totals }: { results: LineResult[]; totals: ReportTotals }) {
+export function Results({ results, totals, lines }: { results: LineResult[]; totals: ReportTotals; lines: WorkloadLine[] }) {
   const chartData = [
     { name: "Model downgrade", value: Number(totals.levers.downgrade.toFixed(2)) },
     { name: "Routing", value: Number(totals.levers.routing.toFixed(2)) },
@@ -121,6 +122,8 @@ export function Results({ results, totals }: { results: LineResult[]; totals: Re
           </article>
         ))}
       </section>
+
+      <SaveReport lines={lines} lowSavings={low} />
     </div>
   );
 }

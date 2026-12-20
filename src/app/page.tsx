@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 const FAQ = [
-  { q: "Is my data stored?", a: "Right now the calculator runs entirely in your browser and keeps your entries in local storage on your own device so a reload does not lose them. Nothing is sent to a server when you calculate. The optional plain-English box is the exception: if you use it, your text goes to our server and OpenAI to extract numbers, and is not stored." },
+  { q: "Is my data stored?", a: "Right now the calculator runs entirely in your browser and keeps your entries in local storage on your own device so a reload does not lose them. Nothing is sent to a server when you calculate. The optional plain-English box is the exception: if you use it, your text goes to our server and OpenAI to extract numbers, and is not stored. If you save a report, its numbers are stored behind a public link, and your email stays private." },
   { q: "How accurate is this?", a: "Costs come from published list prices that we check against each provider's official pricing page, and the date is recorded for every model. Savings depend on assumptions such as cache hit rate and routing split, which are shown on every result. Real bills vary with your actual traffic." },
   { q: "Do you use AI to calculate savings?", a: "No. Every price and every saving comes from plain, tested code. Keeping AI out of the maths is deliberate, so the same input always gives the same answer." },
   { q: "Will switching models hurt my quality?", a: "Recommendations only include models whose quality tier meets the requirement you pick for that task. Tiers are a starting point, not a guarantee, so always test a cheaper model on your own data before switching." },

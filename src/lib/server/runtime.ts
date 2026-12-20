@@ -1,16 +1,12 @@
 import "server-only";
 import { createHash } from "node:crypto";
-import { createClient } from "@supabase/supabase-js";
 import { MAX_OUTPUT_TOKENS } from "@/lib/ai/prompt";
+import { supabaseAdmin } from "./db";
 import { DAILY_CAP_USD, LlmHttpError, type IntakeDeps } from "./intake";
 
 export const INTAKE_MODEL = process.env.INTAKE_MODEL ?? "gpt-6-luna";
 
-function supabase() {
-  const url = process.env.SUPABASE_URL, key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) throw new Error("Supabase is not configured");
-  return createClient(url, key, { auth: { persistSession: false } });
-}
+const supabase = supabaseAdmin;
 
 export function hashIp(ip: string): string {
   return createHash("sha256").update(`${process.env.IP_HASH_SALT ?? "dev-salt"}:${ip}`).digest("hex").slice(0, 32);

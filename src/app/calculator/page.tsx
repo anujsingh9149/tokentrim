@@ -6,10 +6,11 @@ import { WorkloadForm, type FieldFlags, type MissingFlags } from "@/components/W
 import { IntakeBox } from "@/components/IntakeBox";
 import type { ExtractedDraft } from "@/lib/ai/resolve";
 import { Results } from "@/components/Results";
+import type { WorkloadLine } from "@/lib/pricing/types";
 import { calculateReport } from "@/lib/engine/engine";
 import { EXAMPLE_DRAFTS, loadDrafts, newDraft, parseDraft, saveDrafts, type DraftErrors, type LineDraft } from "@/lib/workload/state";
 
-type Report = ReturnType<typeof calculateReport>;
+type Report = ReturnType<typeof calculateReport> & { lines: WorkloadLine[] };
 
 export default function CalculatorPage() {
   const [drafts, setDrafts] = useState<LineDraft[]>([newDraft("l1")]);
@@ -64,14 +65,14 @@ export default function CalculatorPage() {
   const submit = (ev: React.FormEvent) => {
     ev.preventDefault();
     const allErrors: Record<string, DraftErrors> = {};
-    const lines = [];
+    const lines: WorkloadLine[] = [];
     for (const d of drafts) {
       const p = parseDraft(d);
       if (p.ok) lines.push(p.line); else allErrors[d.id] = p.errors;
     }
     setErrors(allErrors);
     if (Object.keys(allErrors).length > 0) { setReport(null); return; }
-    setReport(calculateReport(lines));
+    setReport({ ...calculateReport(lines), lines });
     setTimeout(() => resultsRef.current?.focus(), 0);
   };
 
@@ -108,7 +109,7 @@ export default function CalculatorPage() {
       {report && (
         <section className="mt-12" aria-labelledby="results-title">
           <h2 id="results-title" ref={resultsRef} tabIndex={-1} className="mb-6 text-2xl font-bold tracking-tight">Your results</h2>
-          <Results results={report.results} totals={report.totals} />
+          <Results results={report.results} totals={report.totals} lines={report.lines} />
         </section>
       )}
     </main>
