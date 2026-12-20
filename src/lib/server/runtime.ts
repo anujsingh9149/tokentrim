@@ -5,6 +5,8 @@ import { supabaseAdmin } from "./db";
 import { DAILY_CAP_USD, LlmHttpError, type IntakeDeps } from "./intake";
 
 export const INTAKE_MODEL = process.env.INTAKE_MODEL ?? "gpt-6-luna";
+const INTAKE_BASE_URL = (process.env.INTAKE_BASE_URL ?? "https://api.openai.com/v1").replace(/\/+$/, "");
+const INTAKE_PRICE_ID = process.env.INTAKE_PRICE_ID ?? `openai/${INTAKE_MODEL}`;
 
 const supabase = supabaseAdmin;
 
@@ -17,10 +19,10 @@ export function clientIp(req: Request): string {
 }
 
 export function buildIntakeDeps(req: Request): IntakeDeps {
-  const apiKey = process.env.OPENAI_API_KEY;
+  const apiKey = process.env.INTAKE_API_KEY ?? process.env.OPENAI_API_KEY;
   return {
     ipKey: hashIp(clientIp(req)),
-    catalogueModelId: `openai/${INTAKE_MODEL}`,
+    catalogueModelId: INTAKE_PRICE_ID,
     llmConfigured: Boolean(apiKey && process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY),
     async rateLimit(key, limit, windowSeconds) {
       const { data, error } = await supabase().rpc("check_rate_limit", { p_key: key, p_limit: limit, p_window_seconds: windowSeconds });
@@ -38,7 +40,7 @@ export function buildIntakeDeps(req: Request): IntakeDeps {
       if (error) throw error;
     },
     async callLlm(system, user, signal) {
-      const res = await fetch("https://api.openai.com/v1/chat/completions", {
+      const res = await fetch(`${INTAKE_BASE_URL}/chat/completions`, {
         method: "POST", signal,
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
         body: JSON.stringify({
