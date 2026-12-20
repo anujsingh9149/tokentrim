@@ -1,3 +1,5 @@
+Live: https://tokentrim-cost.vercel.app
+
 # TokenTrim
 
 TokenTrim is a free web app that shows engineers and founders what their monthly LLM API bill should cost. You describe your workloads (or type them in plain English), and it returns a deterministic breakdown of cheaper models, prompt caching, batch pricing and routing savings, with a shareable report link. It is a lead-generation tool for Meterline, a fictional company that sells committed-use LLM capacity.
